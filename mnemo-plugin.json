@@ -1,0 +1,137 @@
+{
+  "name": "@mnemosyne-plugins/mnemo-tenders",
+  "displayName": "Public Tenders",
+  "version": "0.1.0",
+  "vendor": "Mnemosyne OS",
+  "category": "Productivity",
+  "icon": "icon.svg",
+  "description": "Open public tenders on a map: French notices from the BOAMP, 30 European countries from TED, down to a region. Keep a notice in a folder of yours with its deadline in your Agenda, see which documents it asks and which ones you have, draft the answer from your memory. Nothing is sent: you submit. Free during early access; a Mnemosyne OS licence will be required soon.",
+  "descriptionI18n": {
+    "en": "Open public tenders on a map: French notices from the BOAMP, 30 European countries from TED, down to a region. Keep a notice in a folder of yours with its deadline in your Agenda, see which documents it asks and which ones you have, draft the answer from your memory. Nothing is sent: you submit. Free during early access; a Mnemosyne OS licence will be required soon.",
+    "fr": "Les appels d'offres ouverts sur une carte : les avis français par le BOAMP, 30 pays d'Europe par TED, jusqu'à la région. Gardez un avis dans un dossier à vous avec sa date limite dans l'Agenda, voyez les pièces demandées et celles que vous avez, préparez les brouillons depuis votre mémoire. Rien ne part : c'est vous qui déposez. Gratuite pendant l'accès anticipé ; une licence Mnemosyne OS sera prochainement requise.",
+    "es": "Las licitaciones públicas abiertas en un mapa: los anuncios franceses por el BOAMP, 30 países de Europa por TED, hasta la región. Guarda un anuncio en una carpeta tuya con su fecha límite en la Agenda, mira los documentos pedidos y los que tienes, prepara los borradores desde tu memoria. Nada se envía: tú presentas. Gratis durante el acceso anticipado; próximamente se requerirá una licencia de Mnemosyne OS."
+  },
+  "keywords": [
+    "tenders",
+    "public procurement",
+    "boamp",
+    "ted",
+    "map",
+    "b2g"
+  ],
+  "permissions": [
+    "dialog:open",
+    "agenda:write",
+    "vault:read",
+    "model:infer"
+  ],
+  "updateStrategy": "git",
+  "entrypoints": {
+    "renderer": "index.html"
+  },
+  "widgets": [
+    {
+      "id": "mnemo-tenders-main",
+      "icon": "🏛️",
+      "name": "Public Tenders",
+      "route": "index.html",
+      "defaultWidth": 1280,
+      "defaultHeight": 820
+    }
+  ],
+  "agentActions": [
+    {
+      "id": "searchTenders",
+      "summary": "Find open public tenders of a country (France by the BOAMP, 30 other European countries by TED), optionally in one region, by words, kind or closing window.",
+      "details": "Answers 50 notices a page (200 pages at most): id, source, title, buyer, deadline, zones, the official page, cancelled when a BOAMP cancellation names it. France: zone is a département (01, 2A, 75, 971). A TED country: zone is one of its NUTS 2 regions (DE21). Refused BAD_COUNTRY for a code that is not alpha-3, BAD_ZONE for a zone of another country, NOT_COVERED for a country without a source. The counts are notices, not consultations.",
+      "effect": "read",
+      "params": {
+        "country": {
+          "type": "string",
+          "description": "ISO 3166 alpha-3 code (FRA, DEU, ESP). FRA when left out.",
+          "maxLength": 3
+        },
+        "zone": {
+          "type": "string",
+          "description": "A French département code or a NUTS 2 region code. Leave out for the whole country.",
+          "maxLength": 5
+        },
+        "words": {
+          "type": "string",
+          "description": "Words the subject must contain.",
+          "maxLength": 100
+        },
+        "kind": {
+          "type": "string",
+          "description": "Kind of contract.",
+          "enum": [
+            "works",
+            "services",
+            "supplies"
+          ]
+        },
+        "closingWithinDays": {
+          "type": "number",
+          "description": "Only notices closing soon: 7 or less reads as 7 days, more as 30.",
+          "minimum": 1,
+          "maximum": 30
+        },
+        "page": {
+          "type": "number",
+          "description": "Page, from 1.",
+          "minimum": 1,
+          "maximum": 200
+        }
+      },
+      "required": []
+    },
+    {
+      "id": "getTender",
+      "summary": "Read one notice: its facts, its official page, where its tender documents are.",
+      "details": "A BOAMP notice is read by its id (26-108917). A TED notice is read here only once kept: before, use what searchTenders answered.",
+      "effect": "read",
+      "params": {
+        "id": {
+          "type": "string",
+          "description": "The notice id as searchTenders gave it.",
+          "maxLength": 40
+        },
+        "source": {
+          "type": "string",
+          "description": "Where it comes from.",
+          "enum": [
+            "boamp",
+            "ted"
+          ]
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    {
+      "id": "listKept",
+      "summary": "List the notices the person kept, with their state and their folder on disk.",
+      "details": "States: study, answering, submitted, won, lost. Refused TO_PERSON while no folder is chosen.",
+      "effect": "read",
+      "params": {},
+      "required": []
+    },
+    {
+      "id": "getDossier",
+      "summary": "Read a kept notice's folder: its files, the documents the tender asks and which ones the company has, what the memory found, the drafts written.",
+      "details": "pieces[].column is found, update (too old or undated) or missing. paths.drafts is where to write a draft; paths.company holds the company's documents. Nothing is sent anywhere: the person reads and submits.",
+      "effect": "read",
+      "params": {
+        "key": {
+          "type": "string",
+          "description": "The key listKept gave (boamp-26-108917, ted-817747-2026).",
+          "maxLength": 70
+        }
+      },
+      "required": [
+        "key"
+      ]
+    }
+  ]
+}
